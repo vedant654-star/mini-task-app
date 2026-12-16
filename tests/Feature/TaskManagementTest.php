@@ -51,3 +51,41 @@ test('admins can create tasks and update their status', function () {
         'status' => 'completed',
     ]);
 });
+
+test('completed tasks cannot be changed back to pending', function () {
+    $task = Task::create([
+        'title' => 'Finished task',
+        'description' => 'This task is complete.',
+        'status' => 'completed',
+    ]);
+
+    $this->actingAs(User::factory()->create(['email' => 'admin@task.com']))
+        ->patchJson(route('tasks.update', $task), [
+            'status' => 'pending',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('status');
+
+    $this->getJson(route('tasks.index'))
+        ->assertOk()
+        ->assertJsonPath('data.0.status_control', '<span class="badge badge-success">Completed</span>');
+
+    $this->assertDatabaseHas('tasks', [
+        'id' => $task->id,
+        'status' => 'completed',
+    ]);
+});
+
+test('task creation shows a custom required message for title', function () {
+    $this->actingAs(User::factory()->create(['email' => 'admin@task.com']))
+        ->from(route('tasks.create'))
+        ->post(route('tasks.store'), [
+            'title' => '',
+            'description' => '',
+            'status' => 'pending',
+        ])
+        ->assertRedirect(route('tasks.create'))
+        ->assertSessionHasErrors([
+            'title' => 'Title is required.',
+        ]);
+});

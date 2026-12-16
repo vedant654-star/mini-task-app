@@ -122,7 +122,9 @@
                         throw new Error(result.message || 'Could not update task status.');
                     }
 
-                    select.dataset.previous = select.value;
+                    select.value = result.status;
+                    select.dataset.previous = result.status;
+                    table.ajax.reload(null, false);
                     showFeedback(result.message, true);
                 } catch (error) {
                     select.value = previous;

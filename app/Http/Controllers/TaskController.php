@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Yajra\DataTables\Facades\DataTables;
 
 class TaskController extends Controller
@@ -20,7 +21,7 @@ class TaskController extends Controller
                 ->addColumn('status_control', function (Task $task) use ($isAdmin) {
                     $badge = $task->status === 'completed' ? 'success' : 'warning';
 
-                    if (! $isAdmin) {
+                    if (! $isAdmin || $task->status === 'completed') {
                         return '<span class="badge badge-'.$badge.'">'.e(ucfirst($task->status)).'</span>';
                     }
 
@@ -58,6 +59,8 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'status' => ['required', 'in:pending,completed'],
+        ], [
+            'title.required' => 'Title is required.',
         ]);
 
         Task::create($validated);
@@ -77,6 +80,12 @@ class TaskController extends Controller
             'description' => ['sometimes', 'required', 'string'],
             'status' => ['sometimes', 'required', 'in:pending,completed'],
         ]);
+
+        if ($task->status === 'completed' && ($validated['status'] ?? null) === 'pending') {
+            throw ValidationException::withMessages([
+                'status' => 'Completed tasks cannot be moved back to pending.',
+            ]);
+        }
 
         abort_if($validated === [], 422, 'At least one task field must be provided.');
 

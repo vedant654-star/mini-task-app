@@ -54,10 +54,16 @@
 
                 <div class="form-group">
                     <label for="status">Status</label>
-                    <select id="status" name="status" class="form-control @error('status') is-invalid @enderror" required>
-                        <option value="pending" @selected(old('status', $task->status) === 'pending')>Pending</option>
-                        <option value="completed" @selected(old('status', $task->status) === 'completed')>Completed</option>
-                    </select>
+                    @if ($task->status === 'completed')
+                        <input type="hidden" name="status" value="completed">
+                        <input id="status" class="form-control" value="Completed" disabled>
+                        <small class="form-text text-muted">Completed tasks cannot be moved back to pending.</small>
+                    @else
+                        <select id="status" name="status" class="form-control @error('status') is-invalid @enderror" required>
+                            <option value="pending" @selected(old('status', $task->status) === 'pending')>Pending</option>
+                            <option value="completed" @selected(old('status', $task->status) === 'completed')>Completed</option>
+                        </select>
+                    @endif
                     @error('status')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

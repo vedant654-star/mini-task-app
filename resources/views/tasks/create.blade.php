@@ -30,7 +30,6 @@
                         class="form-control @error('title') is-invalid @enderror"
                         value="{{ old('title') }}"
                         maxlength="255"
-                        required
                     >
                     @error('title')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -44,7 +43,6 @@
                         name="description"
                         class="form-control @error('description') is-invalid @enderror"
                         rows="5"
-                        required
                     >{{ old('description') }}</textarea>
                     @error('description')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -71,3 +69,4 @@
         </form>
     </div>
 @endsection
+
