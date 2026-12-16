@@ -1,0 +1,73 @@
+@extends('layouts.adminlte')
+
+@section('title', 'Create task | MiniTask')
+@section('page-heading', 'Create task')
+
+@section('content')
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Task details</h3>
+        </div>
+        <form action="{{ route('tasks.store') }}" method="POST">
+            @csrf
+            <div class="card-body">
+                @if ($errors->any())
+                    <div class="alert alert-danger" role="alert">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input
+                        id="title"
+                        name="title"
+                        type="text"
+                        class="form-control @error('title') is-invalid @enderror"
+                        value="{{ old('title') }}"
+                        maxlength="255"
+                        required
+                    >
+                    @error('title')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="form-control @error('description') is-invalid @enderror"
+                        rows="5"
+                        required
+                    >{{ old('description') }}</textarea>
+                    @error('description')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" class="form-control @error('status') is-invalid @enderror" required>
+                        <option value="pending" @selected(old('status', 'pending') === 'pending')>Pending</option>
+                        <option value="completed" @selected(old('status') === 'completed')>Completed</option>
+                    </select>
+                    @error('status')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save mr-1"></i> Create task
+                </button>
+                <a href="{{ route('tasks.index') }}" class="btn btn-default">Cancel</a>
+            </div>
+        </form>
+    </div>
+@endsection
